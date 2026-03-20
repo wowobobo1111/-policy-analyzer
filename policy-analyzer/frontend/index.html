@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>政策文件分析系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <h1>📊 政策文件分析系统</h1>
+            </div>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-tab="upload">
+                    <span class="nav-icon">📁</span>
+                    <span>文件上传</span>
+                </button>
+                <button class="nav-btn" data-tab="analyze">
+                    <span class="nav-icon">📊</span>
+                    <span>政策分析</span>
+                </button>
+                <button class="nav-btn" data-tab="compare">
+                    <span class="nav-icon">⚖️</span>
+                    <span>文件比对</span>
+                </button>
+                <button class="nav-btn" data-tab="trend">
+                    <span class="nav-icon">📈</span>
+                    <span>趋势分析</span>
+                </button>
+                <button class="nav-btn" data-tab="search">
+                    <span class="nav-icon">🔍</span>
+                    <span>搜索</span>
+                </button>
+                <button class="nav-btn" data-tab="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>设置</span>
+                </button>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <!-- 文件上传标签页 -->
+            <section id="tab-upload" class="tab-content active">
+                <div class="upload-area">
+                    <div class="upload-zone" id="dropZone">
+                        <div class="upload-icon">📤</div>
+                        <h3>拖拽文件到此处</h3>
+                        <p>或点击选择文件</p>
+                        <input type="file" id="fileInput" multiple hidden accept=".pdf,.docx,.doc,.xlsx,.xls,.txt,.md,.jpg,.jpeg,.png,.gif,.svg,.bmp,.tiff,.tif">
+                    </div>
+                    
+                    <div class="upload-actions">
+                        <button class="btn btn-secondary" onclick="selectUrl()">
+                            🌐 从URL导入
+                        </button>
+                    </div>
+                </div>
+
+                <div class="file-list-container">
+                    <div class="file-list-header">
+                        <h3>已上传文件</h3>
+                        <button class="btn btn-small" onclick="clearAllFiles()">清空全部</button>
+                    </div>
+                    <div class="file-list" id="fileList">
+                        <div class="empty-state">
+                            <p>暂无上传文件</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="preview-container" id="previewContainer" style="display: none;">
+                    <div class="preview-header">
+                        <h3>文本预览</h3>
+                        <button class="btn-close" onclick="closePreview()">×</button>
+                    </div>
+                    <div class="preview-content" id="previewContent"></div>
+                </div>
+            </section>
+
+            <!-- 政策分析标签页 -->
+            <section id="tab-analyze" class="tab-content">
+                <div class="analyze-header">
+                    <h2>政策分析</h2>
+                    <div class="analyze-actions">
+                        <button class="btn btn-primary" onclick="startAnalysis()">
+                            ▶️ 开始分析
+                        </button>
+                    </div>
+                </div>
+
+                <div class="file-select">
+                    <h4>选择要分析的文件（可多选）</h4>
+                    <div class="checkbox-list" id="analyzeFileList"></div>
+                </div>
+
+                <div class="analysis-results" id="analysisResults">
+                    <div class="empty-state">
+                        <p>请先上传文件并选择分析</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 文件比对标签页 -->
+            <section id="tab-compare" class="tab-content">
+                <div class="compare-header">
+                    <h2>政策文件比对</h2>
+                    <div class="compare-actions">
+                        <button class="btn btn-primary" onclick="startCompare()">
+                            ⚖️ 开始比对
+                        </button>
+                    </div>
+                </div>
+
+                <div class="compare-file-select">
+                    <h4>选择要比对的文件（至少2个）</h4>
+                    <div class="checkbox-list" id="compareFileList"></div>
+                </div>
+
+                <div class="comparison-results" id="comparisonResults">
+                    <div class="empty-state">
+                        <p>请选择至少2个文件进行比对</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 趋势分析标签页 -->
+            <section id="tab-trend" class="tab-content">
+                <div class="trend-header">
+                    <h2>趋势分析</h2>
+                    <div class="trend-actions">
+                        <button class="btn btn-primary" onclick="startTrendAnalysis()">
+                            📈 开始分析
+                        </button>
+                    </div>
+                </div>
+
+                <div class="trend-file-select">
+                    <h4>选择要分析的文件（建议3个以上）</h4>
+                    <div class="checkbox-list" id="trendFileList"></div>
+                </div>
+
+                <div class="trend-results" id="trendResults">
+                    <div class="empty-state">
+                        <p>请选择文件进行趋势分析</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 搜索标签页 -->
+            <section id="tab-search" class="tab-content">
+                <div class="search-container">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="输入关键词搜索...">
+                        <button class="btn btn-primary" onclick="doSearch()">🔍 搜索</button>
+                    </div>
+                </div>
+
+                <div class="search-results" id="searchResults">
+                    <div class="empty-state">
+                        <p>输入关键词开始搜索</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 设置标签页 -->
+            <section id="tab-settings" class="tab-content">
+                <div class="settings-container">
+                    <h2>⚙️ 设置</h2>
+                    
+                    <div class="settings-card">
+                        <h3>📌 版本信息</h3>
+                        <div class="settings-item">
+                            <span>当前版本:</span>
+                            <strong id="currentVersion">v1.0.0</strong>
+                        </div>
+                        <div class="settings-item">
+                            <span>检查更新:</span>
+                            <button class="btn btn-secondary" onclick="checkForUpdate()">🔄 检查更新</button>
+                        </div>
+                        <div class="settings-item" id="updateStatus" style="display:none;">
+                            <span>更新状态:</span>
+                            <span id="updateStatusText"></span>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>📥 下载最新版</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 15px;">
+                            点击下方按钮下载最新版本exe文件
+                        </p>
+                        <a href="#" id="downloadLink" class="btn btn-primary" download>
+                            ⬇️ 下载 PolicyAnalyzer.exe
+                        </a>
+                        <p style="color: var(--text-muted); font-size: 12px; margin-top: 10px;">
+                            下载后替换原exe文件即可完成更新
+                        </p>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>ℹ️ 关于</h3>
+                        <div class="settings-item">
+                            <span>软件名称:</span>
+                            <span>政策文件分析系统</span>
+                        </div>
+                        <div class="settings-item">
+                            <span>功能:</span>
+                            <span>政策文件提取、分析、比對、报告生成</span>
+                        </div>
+                        <div class="settings-item">
+                            <span>支持格式:</span>
+                            <span>PDF、Word、Excel、图片、网页</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>🔧 常见问题</h3>
+                        <div class="faq-item">
+                            <h4>Q: 杀毒软件提示风险？</h4>
+                            <p>A: 本软件为开源软件，可放心运行。首次运行可能被误报，请添加信任或关闭杀毒软件后运行。</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Q: 无法打开？</h4>
+                            <p>A: 请确保Windows版本为64位，端口5000未被占用。</p>
+                        </div>
+                        <div class="faq-item">
+                            <h4>Q: 如何更新？</h4>
+                            <p>A: 下载新版本exe，替换旧文件即可。数据存储在程序目录中。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>政策文件分析系统 <span id="footerVersion">v1.0</span></p>
+        </footer>
+    </div>
+
+    <!-- 导出预览模态框 -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>导出报告预览</h3>
+                <button class="btn-close" onclick="closeExportModal()">×</button>
+            </div>
+            <div class="modal-body" id="exportPreviewContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeExportModal()">取消</button>
+                <button class="btn btn-primary" onclick="downloadExport()">⬇️ 下载文件</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- URL导入模态框 -->
+    <div class="modal" id="urlModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>从URL导入</h3>
+                <button class="btn-close" onclick="closeUrlModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="url" id="urlInput" placeholder="输入网页URL...">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUrlModal()">取消</button>
+                <button class="btn btn-primary" onclick="importFromUrl()">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载状态 -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">处理中...</p>
+    </div>
+
+    <!-- Toast通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
